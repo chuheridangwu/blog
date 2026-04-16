@@ -25,7 +25,7 @@ sudo /usr/local/mysql/support-files/mysql.server stop
 sudo /usr/local/mysql/support-files/mysql.server restart
 ```
 
-## 连接数据库
+## 一、 连接数据库
 想要操作数据，首先要将数据库启动，通过账号密码和MySQL建立一个连接，最直接的方式就是通过终端来连接,
 ```shell
 # root账号 Qwww2221.是密码
@@ -63,7 +63,7 @@ create table if not exists user(
 insert into user(name,age,sex) values('张三',18,'男');
 ```
 
-## SQL语句
+## 二、SQL语句
 和数据库沟通的语言，这个语言就是SQL。SQL编写出来的语句，就称之为SQL语句。SQL语句的常用规范：
 * 通常关键字是大写的，比如`CREATE`、`TABLE`、`SHOW`等等；
 * 一条语句结束后，需要以 `;` 结尾；
@@ -75,7 +75,7 @@ insert into user(name,age,sex) values('张三',18,'男');
 *  `DQL（Data Query Language）`：数据查询语言；可以通过DQL从数据库中查询记录；（重点）
 *  `DCL（Data Control Language`）：数据控制语言；对数据库、表格的权限进行相关访问控制操作
 
-## 数据库的操作
+## 三、数据库的操作
 ```sql
 # 查看MySQL所有数据库
 show databases;
@@ -89,7 +89,7 @@ use userdata;
 drop database if exists userdata;
 ```
 
-## 数据表的操作
+## 四、数据表的操作
 ```sql
 # 查看数据库中所有的表
 show tables;
@@ -123,7 +123,7 @@ MySQL的日期类型有下面几种
 * `TIME`：表示时间，格式为`HH:MM:SS`；
 * `YEAR`：表示年份，格式为`YYYY`；
 
-### 表约束
+### 4.1 表约束
 
 * 主键：`PRIMARY KEY`,为了区分一张表中每一条记录的唯一性，必须有一个字段是永远不会重复，并且不会为空的，这个字段我们通常会
 将它设置为主键,
@@ -160,7 +160,7 @@ CREATE TABLE IF NOT EXISTS person_copy LIKE person;
 CREATE TABLE IF NOT EXISTS person_copy SELECT * FROM person;
 ```
 
-## 数据操作
+## 五、数据操作
 数据操作语言，通过DML语句对表进行添加、删除、修改等操作。我们通过创建一张表并且插入一些数据，然后通过DML语句来操作数据。
 ```sql
 # 创建表
@@ -186,7 +186,7 @@ DELETE FROM `products`;
 ALTER TABLE `products` ADD `updateTime` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP; 
 ```
 
-## DQL查询语句
+## 六、DQL查询语句
  * `SELECT`：查询；
  * `FROM`：从什么表中查询；
  * `WHERE`：查询条件；
@@ -292,7 +292,144 @@ SELECT brand, AVG(price) avgPrice FROM products GROUP BY brand HAVING avgPrice >
 SELECT brand, AVG(price) price FROM products WHERE score > 5 GROUP BY brand; 
 ```
 
-## 多表处理
+### 6.1  **JOIN 关键字的详细解释**
+我需要更新 users_login_record 表中 uid= 7001234 的所有非空 device 字段，使其统一变成该用户最早记录（id 最小）的非空 device 值.
+```sql
+UPDATE users_login_record t1
+JOIN (
+    SELECT uid, device
+    FROM users_login_record
+    WHERE uid = 6001234 
+      AND device IS NOT NULL 
+      AND device != ''
+    ORDER BY id ASC
+    LIMIT 1
+) t2 ON t1.uid = t2.uid
+SET t1.device = t2.device
+WHERE t1.uid = 6001234 
+  AND t1.device IS NOT NULL 
+  AND t1.device != '';
+```
+
+在 SQL 中，`JOIN` 的作用是 **把两个或多个表的数据按照某种条件组合在一起**。
+在你的 SQL 里：
+
+```sql
+UPDATE users_login_record t1
+JOIN (
+    SELECT uid, device
+    FROM users_login_record
+    WHERE uid = 6001234 AND device IS NOT NULL AND device != ''
+    ORDER BY id ASC
+    LIMIT 1
+) t2 ON t1.uid = t2.uid
+```
+这部分的核心逻辑是：
+
+#### **1. 子查询（t2）**
+```sql
+SELECT uid, device
+FROM users_login_record
+WHERE uid = 6001234 AND device IS NOT NULL AND device != ''
+ORDER BY id ASC
+LIMIT 1
+```
+这段查询会得到 **`uid=6001234` 下 `id` 最小的 `device` 值**，例如：
+```
++-------+----------+
+| uid   | device   |
++-------+----------+
+|6001234| iPhone14 |  -- 假设 id=20 是第一条符合条件的记录
++-------+----------+
+```
+现在：
+- **`t2` 只是一个临时的虚拟表**，只包含 **这一条记录**（`uid=6001234, device='iPhone14'`）。
+- **它的作用就是提供你要更新的目标值**（`iPhone14`）。
+
+---
+
+#### **2. JOIN 的连接方式**
+```sql
+JOIN (...) t2 ON t1.uid = t2.uid
+```
+- **`t1` 是原始表** `users_login_record` 的别名。
+- **`t2` 是子查询结果**（只有一条记录 `uid=6001234`）。
+- `ON t1.uid = t2.uid` 表示：
+ - **把 `t1` 和 `t2` 按照 `uid` 匹配**，由于 `t2` 只有 `6001234`，所以只会匹配 `t1` 里 `uid=6001234` 的所有记录。
+
+**执行效果**：
+- **`t1`（原表）的所有 `uid=6001234` 记录** 会 **连接到 `t2` 的那条记录**，类似这样：
+```
+t1 (原始数据):                 t2 (子查询结果):
++----+---------+----------+    +---------+----------+
+| id | uid     | device   |    | uid     | device   |
++----+---------+----------+    +---------+----------+
+| 10 | 6001234 | NULL     |    | 6001234 | iPhone14 |
+| 20 | 6001234 | iPhone14 |    +---------+----------+
+| 30 | 6001234 | ''       |
+| 40 | 6001234 | Android  |
+| 50 | 6001234 | iPad     |
++----+---------+----------+
+
+JOIN 后（临时关联视图）:
++----+---------+----------+---------+----------+
+| id | uid     | device   | t2.uid  | t2.device|
++----+---------+----------+---------+----------+
+| 10 | 6001234 | NULL     | 6001234 | iPhone14 |  -- JOIN 成功（uid匹配）
+| 20 | 6001234 | iPhone14 | 6001234 | iPhone14 |  -- JOIN 成功
+| 30 | 6001234 | ''       | 6001234 | iPhone14 |  -- JOIN 成功
+| 40 | 6001234 | Android  | 6001234 | iPhone14 |  -- JOIN 成功
+| 50 | 6001234 | iPad     | 6001234 | iPhone14 |  -- JOIN 成功
++----+---------+----------+---------+----------+
+```
+- **现在每一行 `t1` 都附带了 `t2.device` 的值（iPhone14）**，后面 `SET t1.device=t2.device` 就能用这个值统一更新。
+
+---
+
+#### **3. 最后加上 WHERE 筛选**
+```sql
+WHERE t1.uid = 6001234 AND t1.device IS NOT NULL AND t1.device != ''
+```
+- **这里只更新 `t1.device` 不为空的记录**，所以：
+ - `id=10`（`NULL`）、`id=30`（`''`）不会更新。
+ - **只有 `id=20,40,50` 会被强制改成 `iPhone14`**。
+
+---
+
+### **直观例子**
+假设原数据：
+```
+id | uid     | device
+---+---------+---------
+10 | 6001234 | NULL      -- 不更新（因为 WHERE 排除了 NULL）
+20 | 6001234 | iPhone14  -- 更新成 iPhone14（但值没变）
+30 | 6001234 | ''        -- 不更新（排除了空字符串）
+40 | 6001234 | Android   -- 更新成 iPhone14
+50 | 6001234 | iPad      -- 更新成 iPhone14
+```
+**执行后**：
+```
+id | uid     | device
+---+---------+---------
+10 | 6001234 | NULL      -- 不变
+20 | 6001234 | iPhone14  -- 不变
+30 | 6001234 | ''        -- 不变
+40 | 6001234 | iPhone14  -- 被更新
+50 | 6001234 | iPhone14  -- 被更新
+```
+
+---
+
+### **总结**
+- `JOIN` 的作用是 **把子查询 `t2` 的值（iPhone14）关联到 `t1` 的对应行**。
+- `ON t1.uid=t2.uid` 确保只关联 `uid=6001234` 的记录。
+- 如果 **只想更新 `NULL/''` 的记录**，应该修改 `WHERE`：
+```sql
+WHERE t1.uid = 6001234 AND (t1.device IS NULL OR t1.device = '')
+```
+
+
+## 七、多表处理
 首先创建另一张表，添加模拟数据。
 ```sql
 # 创建另一张表
@@ -310,7 +447,7 @@ INSERT INTO `brand` (name, website, worldRank) VALUES ('oppo', 'www.oppo.com', 1
 INSERT INTO `brand` (name, website, worldRank) VALUES ('京东', 'www.jd.com', 3);
 INSERT INTO `brand` (name, website, worldRank) VALUES ('Google', 'www.google.com', 8);
 ```
-### 创建外键
+### 7.1 创建外键
 我们可以通过外键将两张表联系起来，将`products`中的`brand_id`关联到`brand`中的`id`。这样两张表就有联系了。如果是创建表添加外键约束，可以在创建`products`表时设置外键约束。
 ```sql
 # 创建表时添加外键
@@ -355,7 +492,7 @@ ALTER TABLE `products` ADD FOREIGN KEY (brand_id)
                         REFERENCES brand(id)
                         ON UPDATE CASCADE ON DELETE CASCADE;
 ```
-### 多表查询
+### 7.2 多表查询
 如果我们希望查询到产品的同时，显示对应的品牌相关的信息，因为数据是存放在两张表中，所以这个时候就需要进行多表查询。
 ```sql
 # 笛卡尔乘积，也称之为直积，表示为 X*Y；

@@ -268,7 +268,8 @@ export default defineConfig({
             { text: '02-AppleScript', link: '/ios/mac/applescript' },
             { text: '03-LLVM', link: '/ios/mac/llvm' },
             { text: '04-iOS中常见错误', link: '/ios/mac/ios_error' },
-            { text: '05-上架准备工作', link: '/ios/mac/ready' }
+            { text: '05-上架准备工作', link: '/ios/mac/ready' },
+            { text: '06-Appium', link: '/ios/mac/Appium.md' }
           ]
         },
         {
