@@ -374,6 +374,7 @@ export default defineConfig({
             { text: '💻 VSCode 使用指南', link: '/tool/02-vscode' },
             { text: 'yt-dlp使用文档', link: '/tool/03-yt-dlp' },
             { text: '🍎 MAC 电脑', link: '/tool/04-mac' },
+            { text: '🍎 MAC破解压缩包密码', link: '/tool/05-Mac电脑破解压缩包密码' },
             { text: 'Mac电脑YOLO安装与训练指南', link: '/tool/Mac电脑YOLO安装与训练指南' },
             { text: '🔧 调试技巧', link: '/tool/skill' },
             { text: '📦 抓包工具', link: '/tool/package' },
@@ -742,7 +743,17 @@ export default defineConfig({
             { text: '股票', link: '/live/券商' },
             { text: '百科', link: '/live/live' },
             { text: '缠论', link: '/live/stock/1' },
-            { text: '情绪波动', link: '/live/stock/情绪波动' }
+            { text: '小程序', link: '/live/小程序' },
+          ]
+        },
+        {
+          text: '💰 证券',
+          collapsed: false,
+          items: [
+            { text: '01-知识点', link: '/live/证劵/01-知识点' },
+            { text: '02-持仓', link: '/live/证劵/02-持仓' },
+            { text: '03-停止日内交易', link: '/live/证劵/03-停止日内交易' },
+            { text: '04-布林带', link: '/live/证劵/04-布林带' }
           ]
         },
         {
