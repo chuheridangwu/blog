@@ -31,6 +31,16 @@ post_install do |installer|
 end
 ```
 
+## 解决Mac电脑下载第三方速度慢的问题,让终端走代理
+1. 使用brew进行安装`brew install cocoapods`
+2. 电脑安装 Clash verge 进行外网访问，开启全局模式。（这里最大的坑就是你以为全局模式下只要这台电脑需要访问网络就会走代理，但 终端里的 `pod`命令很可能依然不走代理。）
+3. Clash verge设置中开启局域网连接，看一下端口号，默认是7897
+4. 在终端运行`export https_proxy=http://127.0.0.1:7897 http_proxy=http://127.0.0.1:7897 all_proxy=socks5://127.0.0.1:7897`，这个命令是临时让终端的流量走本地代理，如果终端关闭重新打开一个新的终端，就无效了，需要重新设置
+5. 在终端使用`curl -I https://cdn.cocoapods.org`测试一下，如果 Clash Verge 日志能看到这条记录，说明走的是本地代理
+6. Clash Verge使用`全局 + TUN模式`，电脑所有程序的流量都会被clash接管，如果设置了TUN模式，只要测试一下`pod`有没有走本地代理就可以了
+
+
+
 ## 指定版本号
 ```ruby
 pod 'AFNetworking', '2.0'  #只使用2.0版本
