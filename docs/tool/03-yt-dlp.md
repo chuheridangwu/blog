@@ -96,7 +96,7 @@ yt-dlp -F URL
 yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]" \
        --merge-output-format mp4 \
        -o "%(playlist_title)s/%(playlist_index)02d-%(title)s.%(ext)s" \
-       --cookies-from-browser chrome \
+       --cookies-from-browser chrome:Default \
        --retries 10 \
        "https://www.youtube.com/watch?v=CFxkkKZ-ZtU&list=PLeNJjWBNnHY1P6oPAm7TNROvTl8C0NTOt"
 ```
@@ -106,7 +106,7 @@ yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]" \
 | `-f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]"` | **选择最佳 MP4 视频 + M4A 音频的组合，否则回退到最佳 MP4** |
 | `--merge-output-format mp4` | **强制合并后的输出格式为 `.mp4`（不生成 `.m4a` 临时文件）** |
 | `-o "%(playlist_title)s/%(playlist_index)02d-%(title)s.%(ext)s"` | **定义文件名格式**：<br>• `%(playlist_title)s` = 播放列表名称作为文件夹名<br>• `%(playlist_index)02d` = 序号（`01`, `02`, …）<br>• `%(title)s` = 视频标题<br>• `%(ext)s` = 扩展名（`.mp4`） |
-| `--cookies-from-browser chrome` | **使用 Chrome 浏览器的 cookies（可解决年龄限制问题）** |
+| `--cookies-from-browser chrome:Default` | **使用 Chrome 浏览器的 cookies（可解决年龄限制问题）** |
 | `--retries 10` | **失败时最大重试次数**（默认 10 次） |
 | `"https://www.youtube.com/..."` | **YouTube 播放列表/视频链接** |
 
